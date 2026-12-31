@@ -1,7 +1,7 @@
 {
-  "title": "Digital World — боты для игр, игры ВКонтакте и Roblox, онлайн-сервисы",
+  "title": "Digital World — игровые боты, гайды, коды Roblox и пасьянсы",
   "heading": "Digital World",
-  "description": "Боты-кликеры для игр (Dungeon Crusher, Shop Titans, Raid, Tiles Survive и др.), бесплатные игры ВКонтакте без всплывающей рекламы, игры Roblox с нейросетью и онлайн-сервисы.",
+  "description": "Рассчитайте крафт в «Крушителях подземелий», узнайте цены в Shop Titans или найдите коды Roblox. В каталоге также есть боты для ПК и бесплатные игры в браузере.",
   "base_url": "https://digitalworld-games.ru/",
   "contact_url": "https://t.me/konctantin777",
   "contact_text": "Telegram @konctantin777",
@@ -80,7 +80,7 @@
     {
       "id": "kody",
       "name": "Коды для игр",
-      "about": "Рабочие коды для игр Роблокс и мобильных игр: что дают, как ввести, какие истекли. Проверяем каждый день."
+      "about": "Коды Roblox и мобильных игр с датой проверки. Выберите игру, чтобы узнать, где ввести код и какие награды он даёт."
     },
     {
       "id": "pasyansy",
@@ -133,7 +133,7 @@
     {
       "name": "Витрина товара (keys.shop)",
       "url": "https://auto-completion.keys.shop/detail/5959089",
-      "must_contain": "License key"
+      "must_contain_any": ["License key", "Лицензионный ключ"]
     },
     {
       "name": "Страница оплаты лицензии (widget.html)",

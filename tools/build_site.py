@@ -172,6 +172,11 @@ def main():
     # вложенные страницы (например, справочник Shop Titans: папка/тип/index.html)
     for deep in cfg.get('deep', []):
         for f in sorted(glob.glob(os.path.join(deep, '*', 'index.html'))):
+            with open(f, encoding='utf-8') as page:
+                parser = HeadParser()
+                parser.feed(page.read(400_000).split('</head>', 1)[0])
+            if 'noindex' in parser.robots.lower():
+                continue
             rows.append('  <url><loc>{}</loc><lastmod>{}</lastmod></url>'.format(
                 html.escape(base + quote(os.path.dirname(f).replace(os.sep, '/')) + '/'), git_date(f).date().isoformat()))
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -209,8 +214,10 @@ if(g)ym(%(id)s,"reachGoal",g);},true);
 def inject_metrika(cfg):
     mid = str(cfg.get('metrika_id') or '').strip()
     files = ['index.html', '404.html', 'widget.html', 'oplata-lko.html'] + glob.glob('*/index.html') + glob.glob('*/*/index.html')
+    for deep in cfg.get('deep', []):
+        files.extend(glob.glob(os.path.join(deep, '*', 'index.html')))
     n = 0
-    for f in files:
+    for f in dict.fromkeys(map(os.path.normpath, files)):
         if not os.path.isfile(f):
             continue
         s = open(f, encoding='utf-8').read()

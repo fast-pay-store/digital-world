@@ -5,6 +5,7 @@
 Запуск вручную: python tools/check_site.py   (только стандартная библиотека Python)
 """
 import concurrent.futures as cf
+from html.parser import HTMLParser
 import json
 import os
 import re
@@ -25,6 +26,8 @@ SKIP_HOSTS = ('fonts.googleapis.com', 'fonts.gstatic.com', 'schema.org', 'www.w3
 
 
 def fetch(url, method='GET', read=True, timeout=25):
+    # Кодируем кириллицу, сохраняя разделители URL и готовые %XX.
+    url = urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%")
     req = urllib.request.Request(url, method=method, headers={'User-Agent': UA, 'Accept-Language': 'ru,en;q=0.8'})
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=CTX) as r:
@@ -68,11 +71,23 @@ def page_urls(base):
     return re.findall(r'<loc>([^<]+)</loc>', sm)
 
 
+class LinkParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.hrefs = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'a':
+            self.hrefs.append(dict(attrs).get('href') or '')
+
+
 def links_in(html_text, page_url):
+    parser = LinkParser()
+    parser.feed(html_text)
+    parser.close()
     out = set()
-    for m in re.finditer(r'<a\b[^>]*?\shref\s*=\s*("([^"]*)"|\'([^\']*)\'|([^\s>]+))', html_text, re.I):
-        href = (m.group(2) or m.group(3) or m.group(4) or '').strip()
-        href = href.replace('&amp;', '&')
+    for value in parser.hrefs:
+        href = value.strip()
         if not href or href.startswith(('#', 'mailto:', 'tel:', 'javascript:', 'data:')):
             continue
         u = urllib.parse.urljoin(page_url, href).split('#')[0]
@@ -84,6 +99,8 @@ def links_in(html_text, page_url):
 def seo_issues(html_text, url):
     head = html_text[:400_000]
     issues = []
+    if not re.search(r'<meta\b[^>]*\bname\s*=\s*["\']?viewport\b', head, re.I):
+        issues.append('нет настройки экрана для мобильных устройств (viewport)')
     if not re.search(r'<title[^>]*>\s*[^<\s]', head, re.I):
         issues.append('нет заголовка <title>')
     if not re.search(r'<meta[^>]+name\s*=\s*"?description', head, re.I) and \
@@ -94,7 +111,9 @@ def seo_issues(html_text, url):
     if 'rel="icon"' not in head and "rel=icon" not in head:
         issues.append('нет значка сайта (favicon)')
     c = re.search(r'<link[^>]+rel\s*=\s*"?canonical"?[^>]+href\s*=\s*"?([^"\s>]+)', head, re.I)
-    if c and urllib.parse.unquote(c.group(1)).rstrip('/') != urllib.parse.unquote(url).rstrip('/'):
+    if not c:
+        issues.append('нет основного адреса страницы (canonical)')
+    elif urllib.parse.unquote(c.group(1)).rstrip('/') != urllib.parse.unquote(url).rstrip('/'):
         issues.append('canonical указывает на другой адрес: ' + c.group(1))
     return issues
 
@@ -159,7 +178,9 @@ def main():
         if not (200 <= code < 300):
             broken.append('%s → %s (%s)' % (w['name'], code or 'нет ответа', w['url']))
         elif w.get('must_contain') and w['must_contain'] not in text:
-            broken.append('%s: на странице нет «%s» — товар снят или страница изменилась (%s)' % (w['name'], w['must_contain'], w['url']))
+            broken.append('%s: на странице нет «%s» (%s)' % (w['name'], w['must_contain'], w['url']))
+        elif w.get('must_contain_any') and not any(s.casefold() in text.casefold() for s in w['must_contain_any']):
+            broken.append('%s: не найдено название товара (%s)' % (w['name'], w['url']))
 
     report = []
     if broken:

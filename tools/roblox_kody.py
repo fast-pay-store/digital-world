@@ -12,12 +12,10 @@ GP = 'kody-'                 # страницы игр лежат сразу в 
 BASE = 'https://digitalworld-games.ru/'
 E = lambda s: html.escape(str(s), quote=True)
 MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
-MON1 = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь']
 D = json.load(open('kody-data/data.json', encoding='utf-8'))
 CFG = json.load(open('site.json', encoding='utf-8'))
 y, m, dd = map(int, D['checked'].split('-'))
 DATE = '%d %s %d' % (dd, MON[m - 1], y)
-MONTH = '%s %d' % (MON1[m - 1], y)
 MY_GAMES = [('pereigray-ii', 'Переиграй ИИ: Битва крепостей'), ('tanki-bitva-s-ii', 'Танки: Битва с ИИ'), ('nauchi-skaynet-strelyat', 'Научи Скайнет стрелять!')]
 ICON = ('<link rel="icon" href="%sassets/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="%sassets/apple-touch-icon.png">' % (BASE, BASE))
 CSS = '''<style>
@@ -142,20 +140,20 @@ def game_page(g, idx):
     url = BASE + GP + g['slug'] + '/'
     n = len(g['active'])
     same = g['en'].rstrip('!').lower() in g['ru'].lower()
-    title = 'Коды %s — %s' % (g['ru'], MONTH) if same else 'Коды %s (%s) — %s' % (g['ru'], g['en'], MONTH)
+    name = g['ru'] if same else '%s (%s)' % (g['ru'], g['en'])
+    title = 'Коды %s — как ввести и получить награды' % name if n else 'Есть ли коды для %s и как получить награды' % name
     rb = g.get('platform', 'roblox') == 'roblox'
     where = ' в Роблоксе' if rb else ''
     if n:
-        desc = 'Рабочие коды %s%s на %s: %s. Как ввести код, что дают и список истёкших. Проверено %s.' % (
-            g['ru'], where, MONTH, ', '.join(c for c, _ in g['active'][:4]), DATE)
+        desc = 'Коды %s%s, награды и пошаговая инструкция по активации. Список проверен %s. Некоторые коды могли истечь.' % (g['ru'], where, DATE)
     else:
-        desc = 'Есть ли коды %s%s на %s: честный ответ, где их вводить и как получить награды бесплатно. Проверено %s.' % (g['ru'], where, MONTH, DATE)
+        desc = 'Есть ли коды для %s%s и как получить бесплатные награды. Последняя проверка — %s.' % (g['ru'], where, DATE)
     b = ['<div class="upd">Проверено: %s</div>' % DATE, '<p>%s</p>' % g['about'], ad(True)]
-    b.append('<h2 id="active">Рабочие коды %s</h2>' % E(g['ru']))
+    b.append('<h2 id="active">Коды %s на дату проверки</h2>' % E(g['ru']))
     if n:
         b.append('<p>Эти коды работают по данным большинства трекеров на %s:</p>' % DATE + codes(g['active']))
     else:
-        b.append('<p><b>Рабочих кодов сейчас нет.</b> Как только разработчик выпустит новый код, он появится здесь.</p>')
+        b.append('<p><b>На дату проверки рабочих кодов не найдено.</b></p>')
     if g['maybe']:
         b.append('<h3>Могут работать — попробуйте</h3><p>По этим кодам трекеры расходятся: одни пишут, что работают, другие — что истекли.</p><div class="maybe">' + codes(g['maybe']) + '</div>')
     b.append('<div class="note">%s</div>' % g['note'])
@@ -179,21 +177,21 @@ def game_page(g, idx):
               {'@type': 'ListItem', 'position': 1, 'name': 'Digital World', 'item': BASE},
               {'@type': 'ListItem', 'position': 2, 'name': 'Коды для игр', 'item': BASE + OUT + '/'},
               {'@type': 'ListItem', 'position': 3, 'name': 'Коды ' + g['ru'], 'item': url}]}]
-    h1 = ('Коды %s в Роблоксе — %s' if g.get('platform', 'roblox') == 'roblox' else 'Коды %s — %s') % (g['ru'], MONTH)
+    h1 = "Коды " + g["ru"] + where
     write(GP + g['slug'] + '/index.html', page(title, desc, url, h1, crumb([('Главная', '../'), ('Коды для игр', '../' + OUT + '/'), ('Коды ' + g['ru'], None)]), '\n'.join(b), ld))
 
 
 def hub():
     url = BASE + OUT + '/'
-    title = 'Коды Роблокс (%s) — рабочие коды игр и куда их вводить' % MONTH
-    desc = 'Рабочие коды для игр Роблокс и мобильных игр на %s: 99 ночей в лесу, Найди иглу, бокс, волейбол, Построй пирамиду, ММ2, Tiles Survive. Куда вводить коды в Роблокс. Проверено %s.' % (MONTH, DATE)
+    title = 'Коды Роблокс (Roblox) и мобильных игр — куда вводить коды'
+    desc = 'Как активировать коды в Roblox и Tiles Survive. Инструкции для «99 ночей в лесу», ММ2 и других игр. Списки наград проверены %s.' % DATE
     def tiles(lst):
         return '<div class="gl">' + ''.join('<a href="../' + GP + '%s/">Коды %s<small>%s · %s</small></a>' % (g['slug'], E(g['ru']), E(g['en']),
-                ('рабочих: %d' % len(g['active'])) if g['active'] else 'кодов нет') for g in lst) + '</div>'
+                ('при проверке работало: %d' % len(g['active'])) if g['active'] else 'при проверке кодов не было') for g in lst) + '</div>'
     rbx = [g for g in D['games'] if g.get('platform', 'roblox') == 'roblox']
     mob = [g for g in D['games'] if g.get('platform', 'roblox') != 'roblox']
     b = ['<div class="upd">Проверено: %s</div>' % DATE,
-         '<p>Здесь собраны коды популярных игр Роблокса и мобильных игр на русском. Мы сверяем каждый код по нескольким трекерам и честно отмечаем, какие точно работают, а какие — под вопросом. Без «кодов на робуксы» и прочего обмана.</p>', ad(True),
+         '<p>Выберите игру, чтобы узнать, куда ввести код и что за него дают. Дата проверки указана над списком. С тех пор часть кодов могла истечь.</p>', ad(True),
          '<h2>Коды для игр Роблокс</h2>' + tiles(rbx),
          ('<h2>Коды для мобильных игр</h2>' + tiles(mob)) if mob else '',
          '<h2 id="kuda">Куда вводить коды в Роблокс</h2>',
@@ -206,7 +204,7 @@ def hub():
     ld = [{'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url, 'inLanguage': 'ru', 'dateModified': D['checked']},
           {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
               {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': __import__('re').sub('<[^>]+>', '', a)}} for q, a in HOW_FAQ]}]
-    write(OUT + '/index.html', page(title, desc, url, 'Коды Роблокс и других игр — %s' % MONTH, crumb([('Главная', '../'), ('Коды для игр', None)]), '\n'.join(b), ld))
+    write(OUT + '/index.html', page(title, desc, url, 'Коды Роблокс и мобильных игр', crumb([('Главная', '../'), ('Коды для игр', None)]), '\n'.join(b), ld))
 
 
 if __name__ == '__main__':

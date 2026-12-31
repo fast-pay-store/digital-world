@@ -15,6 +15,10 @@
 <meta property="og:description" content="{{DESCRIPTION}}">
 <meta property="og:url" content="{{BASE}}">
 <meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Digital World">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Digital World","url":"{{BASE}}","inLanguage":"ru"}
+</script>
 <link rel="sitemap" type="application/xml" href="sitemap.xml">
 <script type="application/ld+json">
 {{JSONLD}}
@@ -30,8 +34,11 @@
   header h1{margin:0 0 10px;font-size:clamp(30px,5vw,46px);letter-spacing:-.01em}
   header p{margin:0;color:#c9d4ea;font-size:18px;max-width:680px}
   .count{display:inline-block;margin-top:18px;font-size:13px;color:#bcd0ff;border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:4px 12px}
+  .quick{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px}
+  .quick a{color:#dbeafe;text-underline-offset:4px;padding:5px 0}
+  .cats .wrap{padding-inline:16px}
   main{padding:32px 20px 56px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
   .card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s,border-color .15s}
   .card:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.08);border-color:var(--accent)}
   .card h3{margin:0 0 8px;font-size:18px;line-height:1.3}
@@ -53,6 +60,12 @@
   <header><div class="wrap">
     <h1>{{HEADING}}</h1>
     <p>{{DESCRIPTION}}</p>
+    <nav class="quick" aria-label="Игровые справочники">
+      <a href="krushiteli-podzemeliy/kalkulyator-krafta/">Калькулятор крафта Dungeon Crusher</a>
+      <a href="krushiteli-podzemeliy/geroi/">Герои «Крушителей подземелий»</a>
+      <a href="shoptitans-spravochnik/">Цены в Shop Titans</a>
+      <a href="kody-roblox/">Коды Roblox</a>
+    </nav>
     <span class="count">Программ, игр и сервисов: {{COUNT}}</span>
   </div></header>
   <nav class="cats" aria-label="Разделы"><div class="wrap">{{NAV}}</div></nav>
